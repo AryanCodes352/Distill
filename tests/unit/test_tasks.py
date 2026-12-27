@@ -365,6 +365,20 @@ def test_rename_rules(db):
     assert set(names(db).values()) == {"tests-for-f", "other"}
 
 
+@pytest.mark.parametrize("sample", ["use items[index]", "print [/bold]"])
+def test_status_literal_cluster_example(tmp_path, monkeypatch, sample):
+    monkeypatch.setenv("DISTILL_HOME", str(tmp_path))
+    monkeypatch.setattr(tasks, "embed", fake_embed)
+    config.save(config.Config())
+    db = store.connect()
+    for _ in range(3):
+        add(db, anth(sample, system="bash command prefix"))
+    db.close()
+    result = CliRunner().invoke(app, ["status"], env={"COLUMNS": "140"})
+    assert result.exit_code == 0, result.exception
+    assert sample in result.output
+
+
 def test_status_cli(tmp_path, monkeypatch):
     monkeypatch.setenv("DISTILL_HOME", str(tmp_path))
     monkeypatch.setattr(tasks, "embed", fake_embed)
