@@ -7,6 +7,7 @@ from typing import Annotated
 import typer
 from rich.console import Console
 from rich.table import Table
+from rich.text import Text
 
 from distill import config, evals, models, prompt, store, tasks
 from distill.cli.takeover import live_run
@@ -112,7 +113,7 @@ def status(
                 name += f'  (e.g. "{_example(db, r["id"])}")'
             elif r["name"] == tasks.OTHER:
                 name += " (complex)"
-            t.add_row(name, str(r["n"]), _tokens([r]), *_state(db, r, cfg.min_examples))
+            t.add_row(Text(name), str(r["n"]), _tokens([r]), *_state(db, r, cfg.min_examples))
         if small:
             cluster_word = "cluster" if len(small) == 1 else "clusters"
             t.add_row(
